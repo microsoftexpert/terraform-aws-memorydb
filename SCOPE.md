@@ -1,4 +1,4 @@
-# tf-mod-aws-memorydb — SCOPE
+# terraform-aws-memorydb — SCOPE
 
 Composite module for a secure-by-default Amazon MemoryDB for Redis cluster — a
 durable, in-memory database. It owns the cluster, its subnet group, parameter
@@ -22,20 +22,20 @@ The module manages **all** of the following (allow-list):
 
 Referenced by `arn`/`id`, never created here:
 
-- VPC subnets — `subnet_ids` (from `tf-mod-aws-vpc`)
-- Security groups — `security_group_ids` (from `tf-mod-aws-security-group`)
-- KMS CMK for at-rest encryption — `kms_key_arn` (from `tf-mod-aws-kms`)
-- RBAC user passwords / auth — Secrets Manager (from `tf-mod-aws-secrets-manager`)
+- VPC subnets — `subnet_ids` (from `terraform-aws-vpc`)
+- Security groups — `security_group_ids` (from `terraform-aws-security-group`)
+- KMS CMK for at-rest encryption — `kms_key_arn` (from `terraform-aws-kms`)
+- RBAC user passwords / auth — Secrets Manager (from `terraform-aws-secrets-manager`)
 - SNS topic for notifications — `sns_topic_arn` (app integration module)
 
 ## Consumes
 
 | Input | Type | Source module |
 |---|---|---|
-| `subnet_ids` | `list(string)` | `tf-mod-aws-vpc` |
-| `security_group_ids` | `list(string)` | `tf-mod-aws-security-group` |
-| `kms_key_arn` | `string` (KMS key ARN, optional) | `tf-mod-aws-kms` |
-| user passwords | `string` (sensitive) | `tf-mod-aws-secrets-manager` |
+| `subnet_ids` | `list(string)` | `terraform-aws-vpc` |
+| `security_group_ids` | `list(string)` | `terraform-aws-security-group` |
+| `kms_key_arn` | `string` (KMS key ARN, optional) | `terraform-aws-kms` |
+| user passwords | `string` (sensitive) | `terraform-aws-secrets-manager` |
 | `sns_topic_arn` | `string` (SNS ARN, optional) | app integration module |
 
 ## Required IAM permissions

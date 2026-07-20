@@ -39,11 +39,11 @@ Whether it's a star, a professional connection, or a coffee, every gesture helps
 
 ```mermaid
 flowchart LR
- VPC["tf-mod-aws-vpc"]
- SG["tf-mod-aws-security-group"]
- KMS["tf-mod-aws-kms"]
- SM["tf-mod-aws-secrets-manager"]
- MDB["tf-mod-aws-memorydb"]
+ VPC["terraform-aws-vpc"]
+ SG["terraform-aws-security-group"]
+ KMS["terraform-aws-kms"]
+ SM["terraform-aws-secrets-manager"]
+ MDB["terraform-aws-memorydb"]
  APP["Application tier<br/>(ECS / EKS / EC2)"]
 
  VPC -->|subnet_ids| MDB
@@ -64,13 +64,13 @@ MemoryDB sits at the **durable data tier**. It is downstream of the networking, 
 ```mermaid
 flowchart TD
  subgraph caller["Caller-supplied (by reference)"]
- SUBNETS["subnet_ids<br/>(tf-mod-aws-vpc)"]
- SGS["security_group_ids<br/>(tf-mod-aws-security-group)"]
- CMK["kms_key_arn<br/>(tf-mod-aws-kms)"]
- SECRET["user passwords<br/>(tf-mod-aws-secrets-manager)"]
+ SUBNETS["subnet_ids<br/>(terraform-aws-vpc)"]
+ SGS["security_group_ids<br/>(terraform-aws-security-group)"]
+ CMK["kms_key_arn<br/>(terraform-aws-kms)"]
+ SECRET["user passwords<br/>(terraform-aws-secrets-manager)"]
  end
 
- subgraph mod["tf-mod-aws-memorydb"]
+ subgraph mod["terraform-aws-memorydb"]
  SUB["aws_memorydb_subnet_group.this"]
  PG["aws_memorydb_parameter_group.this<br/>(optional)"]
  U["aws_memorydb_user.this<br/>for_each — RBAC users"]
@@ -148,7 +148,7 @@ The Terraform identity needs the following (least-privilege). RBAC, ACL, paramet
 ## 📁 Module Structure
 
 ```
-tf-mod-aws-memorydb/
+terraform-aws-memorydb/
 ├── providers.tf # terraform{} + required_providers (aws >= 6.0, < 7.0); no provider{} block
 ├── variables.tf # typed inputs: identity → required → optional → tags → timeouts
 ├── main.tf # subnet group, parameter group, RBAC users, ACL, cluster (this)
@@ -165,7 +165,7 @@ The smallest working call — networking, security, and RBAC wired from upstream
 
 ```hcl
 module "memorydb" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-memorydb?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-memorydb?ref=v1.0.0"
 
   name               = "casey-core-mdb"
   node_type          = "db.r7g.large"
@@ -202,10 +202,10 @@ Everything not shown inherits the secure baseline: at-rest encryption on (always
 
 | Input | Type | Source module |
 |---|---|---|
-| `subnet_ids` | `list(string)` | `tf-mod-aws-vpc` (private subnets, ≥ 2 AZs) |
-| `security_group_ids` | `list(string)` | `tf-mod-aws-security-group` |
-| `kms_key_arn` | `string` (KMS key ARN, optional) | `tf-mod-aws-kms` |
-| user `passwords` | `string` (sensitive, optional) | `tf-mod-aws-secrets-manager` |
+| `subnet_ids` | `list(string)` | `terraform-aws-vpc` (private subnets, ≥ 2 AZs) |
+| `security_group_ids` | `list(string)` | `terraform-aws-security-group` |
+| `kms_key_arn` | `string` (KMS key ARN, optional) | `terraform-aws-kms` |
+| user `passwords` | `string` (sensitive, optional) | `terraform-aws-secrets-manager` |
 | `sns_topic_arn` | `string` (SNS ARN, optional) | app-integration module |
 
 ### Emits
@@ -236,7 +236,7 @@ Everything not shown inherits the secure baseline: at-rest encryption on (always
 
 ```hcl
 module "memorydb" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-memorydb?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-memorydb?ref=v1.0.0"
 
   name               = "casey-mdb-min"
   node_type          = "db.t4g.small"
@@ -264,7 +264,7 @@ At-rest encryption, TLS, one replica per shard, and 7-day snapshots are all on b
 
 ```hcl
 module "memorydb" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-memorydb?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-memorydb?ref=v1.0.0"
 
   name               = "casey-mdb-cmk"
   node_type          = "db.r7g.large"
@@ -289,7 +289,7 @@ provider "aws" {
 }
 
 module "memorydb" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-memorydb?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-memorydb?ref=v1.0.0"
 
   name               = "casey-mdb-tagged"
   node_type          = "db.r7g.large"
@@ -312,7 +312,7 @@ module "memorydb" {
 
 ```hcl
 module "memorydb" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-memorydb?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-memorydb?ref=v1.0.0"
 
   name               = "casey-mdb-sharded"
   node_type          = "db.r7g.large"
@@ -340,7 +340,7 @@ Clients connect to the **cluster configuration endpoint** for shard auto-discove
 
 ```hcl
 module "memorydb" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-memorydb?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-memorydb?ref=v1.0.0"
 
   name               = "casey-mdb-rbac"
   node_type          = "db.r7g.large"
@@ -374,7 +374,7 @@ module "memorydb" {
 
 ```hcl
 module "memorydb" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-memorydb?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-memorydb?ref=v1.0.0"
 
   name               = "casey-mdb-iamauth"
   node_type          = "db.r7g.large"
@@ -399,7 +399,7 @@ module "memorydb" {
 
 ```hcl
 module "memorydb" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-memorydb?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-memorydb?ref=v1.0.0"
 
   name               = "casey-mdb-params"
   node_type          = "db.r7g.large"
@@ -424,7 +424,7 @@ The module creates `<name>-params` and associates it (takes precedence over `par
 
 ```hcl
 module "memorydb" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-memorydb?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-memorydb?ref=v1.0.0"
 
   name               = "casey-mdb-valkey"
   node_type          = "db.r7g.large"
@@ -445,7 +445,7 @@ Valkey is the Redis-compatible, lower-cost engine — RBAC, encryption, and dura
 
 ```hcl
 module "memorydb" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-memorydb?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-memorydb?ref=v1.0.0"
 
   name               = "casey-mdb-backups"
   node_type          = "db.r7g.large"
@@ -466,7 +466,7 @@ module "memorydb" {
 
 ```hcl
 module "memorydb" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-memorydb?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-memorydb?ref=v1.0.0"
 
   name               = "casey-mdb-restored"
   node_type          = "db.r7g.large"
@@ -484,7 +484,7 @@ module "memorydb" {
 
 ```hcl
 module "memorydb" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-memorydb?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-memorydb?ref=v1.0.0"
 
   name               = "casey-mdb-notify"
   node_type          = "db.r7g.large"
@@ -503,7 +503,7 @@ module "memorydb" {
 
 ```hcl
 module "memorydb" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-memorydb?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-memorydb?ref=v1.0.0"
 
   name               = "casey-mdb-extacl"
   node_type          = "db.r7g.large"
@@ -522,7 +522,7 @@ module "memorydb" {
 
 ```hcl
 module "memorydb" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-memorydb?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-memorydb?ref=v1.0.0"
 
   name               = "casey-mdb-dev"
   node_type          = "db.t4g.small"
@@ -545,20 +545,20 @@ module "memorydb" {
 
 ```hcl
 module "vpc" {
-  source   = "git::https://github.com/microsoftexpert/tf-mod-aws-vpc?ref=v1.0.0"
+  source   = "git::https://github.com/microsoftexpert/terraform-aws-vpc?ref=v1.0.0"
   name     = "casey-data"
   vpc_cidr = "10.40.0.0/16"
   #... produces private_subnet_ids across 3 AZs
 }
 
 module "kms" {
-  source      = "git::https://github.com/microsoftexpert/tf-mod-aws-kms?ref=v1.0.0"
+  source      = "git::https://github.com/microsoftexpert/terraform-aws-kms?ref=v1.0.0"
   description = "CMK for MemoryDB at-rest encryption"
   alias       = "alias/casey-mdb"
 }
 
 module "mdb_sg" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-security-group?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-security-group?ref=v1.0.0"
   name   = "casey-mdb-sg"
   vpc_id = module.vpc.id
 
@@ -578,7 +578,7 @@ data "aws_secretsmanager_secret_version" "mdb_app" {
 }
 
 module "memorydb" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-memorydb?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-memorydb?ref=v1.0.0"
 
   name               = "casey-core-mdb"
   node_type          = "db.r7g.large"
@@ -668,7 +668,7 @@ See the [Emits table](#emits) above. Primary outputs are **`id`** and **`arn`**;
 - **ARN / ID formats.**
  - Cluster `arn`: `arn:aws:memorydb:<region>:<account>:cluster/<name>`; `id` = the cluster name.
  - Subnet group `arn`: `:subnetgroup/<name>-subnets`; parameter group `arn`: `:parametergroup/<name>-params`; RBAC user `arn`: `:user/<user_name>`; ACL `arn`: `:acl/<name>-acl`.
-- **Durable, not a cache.** MemoryDB persists writes to a Multi-AZ transactional log, so it can be a primary database. This is why the secure posture (mandatory encryption + TLS, RBAC ACL, snapshots, ≥1 replica) is enforced more tightly than `tf-mod-aws-elasticache`.
+- **Durable, not a cache.** MemoryDB persists writes to a Multi-AZ transactional log, so it can be a primary database. This is why the secure posture (mandatory encryption + TLS, RBAC ACL, snapshots, ≥1 replica) is enforced more tightly than `terraform-aws-elasticache`.
 - **FORCE-NEW (immutable) fields.** `name`, `subnet_group_name` membership, `port`, `kms_key_arn`, `network_type`, `data_tiering`, `auto_minor_version_upgrade`, `tls_enabled`, an engine-version **downgrade**, and `snapshot_arns`/`snapshot_name` all destroy-and-recreate the cluster (and its data). The module-created parameter group and ACL use `create_before_destroy` so family/membership changes don't deadlock.
 - **Encryption and TLS are mandatory.** Unlike ElastiCache there is no `at_rest_encryption_enabled` toggle and no way to turn TLS off — `kms_key_arn` only chooses *which* key encrypts at rest (CMK vs AWS-managed). `tls_enabled` defaults to `true` and the service requires it for RBAC.
 - **ACL coupling.** The cluster's `acl_name` must reference an existing ACL. The module computes `effective_acl_name` from the module-created `aws_memorydb_acl.this` (when `acl` is set) or the external `acl_name`, and the ACL's membership is the union of every `aws_memorydb_user.this` plus `acl.user_names`. Create users and the ACL before/alongside the cluster — the dependency graph orders this.
@@ -772,7 +772,7 @@ acl_name = "casey-core-mdb-acl"
 - [Terraform `aws_memorydb_acl`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/memorydb_acl)
 - [Terraform `aws_memorydb_user`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/memorydb_user)
 - Module `SCOPE.md` — boundary, IAM, prerequisites, gotchas
-- Upstream: `tf-mod-aws-vpc`, `tf-mod-aws-security-group`, `tf-mod-aws-kms`, `tf-mod-aws-secrets-manager`
+- Upstream: `terraform-aws-vpc`, `terraform-aws-security-group`, `terraform-aws-kms`, `terraform-aws-secrets-manager`
 
 ---
 
